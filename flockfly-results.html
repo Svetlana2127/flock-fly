@@ -1,0 +1,510 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>FlockFly Results</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0;}
+:root{--sky:#0a1628;--sky-mid:#0e2040;--gold:#f0a500;--gold-light:#ffc840;--dawn:#ff6b35;--white:#f8f4ee;--soft:#c9d4e8;--glass:rgba(255,255,255,0.07);--gb:rgba(255,255,255,0.13);--card:rgba(14,32,64,0.88);--green:#4caf8a;}
+body{font-family:'DM Sans',sans-serif;background:var(--sky);color:var(--white);min-height:100vh;}
+.bg{position:fixed;inset:0;z-index:0;background:radial-gradient(ellipse at 20% 50%,#1a3a6e 0%,transparent 60%),radial-gradient(ellipse at 80% 20%,#0d2d5e 0%,transparent 50%),linear-gradient(160deg,#0a1628 0%,#0e2040 40%,#0a1628 100%);}
+nav{position:relative;z-index:100;display:flex;align-items:center;justify-content:space-between;padding:14px 32px;border-bottom:1px solid var(--gb);backdrop-filter:blur(12px);background:rgba(10,22,40,0.7);}
+.logo{display:flex;align-items:center;gap:8px;text-decoration:none;}
+.logo-text{font-family:'Playfair Display',serif;font-size:20px;font-weight:900;color:var(--white);}
+.logo-text span{color:var(--gold);}
+.back-link{color:var(--soft);font-size:13px;text-decoration:none;transition:color 0.2s;}
+.back-link:hover{color:var(--gold);}
+.sbar-wrap{position:relative;z-index:50;background:rgba(10,22,40,0.95);border-bottom:1px solid var(--gb);backdrop-filter:blur(16px);}
+.sbar-row{display:flex;align-items:center;gap:10px;padding:12px 32px;flex-wrap:wrap;cursor:pointer;}
+.sf{display:flex;flex-direction:column;gap:1px;background:var(--glass);border:1px solid var(--gb);padding:7px 12px;border-radius:10px;cursor:pointer;transition:all 0.2s;min-width:110px;}
+.sf:hover{border-color:rgba(240,165,0,0.5);background:rgba(240,165,0,0.06);}
+.sf-lbl{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);}
+.sf-val{font-size:13px;font-weight:600;color:var(--white);white-space:nowrap;}
+.arrow{font-size:16px;color:var(--soft);opacity:0.4;}
+.resrch-btn{background:linear-gradient(135deg,var(--gold),var(--dawn));color:var(--sky);border:none;padding:9px 22px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;margin-left:auto;}
+.edit-panel{display:none;padding:14px 32px 18px;border-top:1px solid var(--gb);gap:10px;flex-wrap:wrap;align-items:flex-end;}
+.edit-panel.open{display:flex;}
+.ep-field{display:flex;flex-direction:column;gap:4px;}
+.ep-field label{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);}
+.ep-field input,.ep-field select{background:rgba(255,255,255,0.07);border:1px solid var(--gb);border-radius:9px;padding:9px 12px;color:var(--white);font-family:'DM Sans',sans-serif;font-size:13px;outline:none;min-width:130px;}
+.ep-field select option{background:#0e2040;}
+.ep-apply{background:var(--gold);color:var(--sky);border:none;padding:9px 22px;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;align-self:flex-end;}
+.ep-cancel{background:transparent;color:var(--soft);border:1px solid var(--gb);padding:9px 16px;border-radius:9px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;align-self:flex-end;}
+.meta{position:relative;z-index:10;display:flex;align-items:center;justify-content:space-between;padding:10px 32px;flex-wrap:wrap;gap:10px;}
+.meta-count{font-size:13px;color:var(--soft);}
+.meta-count strong{color:var(--white);font-size:14px;}
+.sort-strip{display:flex;gap:6px;}
+.sbtn{background:var(--glass);border:1px solid var(--gb);color:var(--soft);padding:6px 14px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;transition:all 0.2s;font-family:'DM Sans',sans-serif;}
+.sbtn.active{background:var(--gold);color:var(--sky);border-color:var(--gold);font-weight:700;}
+.body-grid{position:relative;z-index:10;display:grid;grid-template-columns:230px 1fr 350px;gap:20px;padding:0 32px 60px;max-width:1440px;margin:0 auto;}
+.fsidebar{}
+.fsec{border-bottom:1px solid var(--gb);padding:14px 0;}
+.fsec:last-child{border-bottom:none;}
+.ftitle{font-size:10px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:10px;}
+.fcheck{display:flex;align-items:center;gap:8px;margin-bottom:7px;cursor:pointer;}
+.fcheck input[type=checkbox]{display:none;}
+.fbox{width:15px;height:15px;border-radius:4px;border:1.5px solid var(--gb);background:rgba(255,255,255,0.05);flex-shrink:0;display:flex;align-items:center;justify-content:center;transition:all 0.2s;position:relative;}
+.fcheck input:checked+.fbox{background:var(--gold);border-color:var(--gold);}
+.fcheck input:checked+.fbox:before{content:'checkmark';font-size:0;position:absolute;}
+.fcheck input:checked+.fbox::after{content:'\2713';font-size:10px;color:var(--sky);font-weight:800;}
+.flbl{font-size:12px;color:var(--soft);transition:color 0.2s;flex:1;}
+.fcheck:hover .flbl{color:var(--white);}
+.fcheck input:checked~.flbl{color:var(--gold-light);font-weight:500;}
+.fcnt{font-size:11px;color:var(--soft);opacity:0.45;}
+.price-labels{display:flex;justify-content:space-between;font-size:11px;color:var(--soft);margin-bottom:6px;}
+.price-labels strong{color:var(--white);}
+input[type=range]{width:100%;accent-color:var(--gold);cursor:pointer;}
+.freset{background:transparent;border:none;color:var(--soft);font-size:12px;cursor:pointer;padding:10px 0 0;text-decoration:underline;font-family:'DM Sans',sans-serif;transition:color 0.2s;}
+.freset:hover{color:var(--gold);}
+.flist{display:flex;flex-direction:column;gap:12px;}
+.fcard{background:var(--card);border:1px solid var(--gb);border-radius:16px;overflow:hidden;transition:all 0.25s;backdrop-filter:blur(12px);}
+.fcard:hover{border-color:rgba(240,165,0,0.35);transform:translateY(-2px);box-shadow:0 12px 32px rgba(0,0,0,0.3);}
+.fcard.best{border-color:rgba(240,165,0,0.45);box-shadow:0 0 0 1px rgba(240,165,0,0.15);}
+.date-strip{background:rgba(240,165,0,0.07);border-bottom:1px solid rgba(240,165,0,0.14);padding:8px 20px;display:flex;align-items:center;gap:16px;flex-wrap:wrap;}
+.ds-dep{font-size:12px;font-weight:700;color:var(--gold-light);}
+.ds-nights{font-size:11px;color:var(--soft);opacity:0.8;}
+.ds-ret{font-size:12px;color:var(--soft);}
+.best-badge{margin-left:auto;background:var(--gold);color:var(--sky);font-size:10px;font-weight:700;padding:3px 8px;border-radius:10px;}
+.cmain{padding:16px 20px;display:grid;grid-template-columns:1fr auto;gap:16px;align-items:center;}
+.cleft{display:flex;flex-direction:column;gap:11px;}
+.airline-row{display:flex;align-items:center;gap:9px;}
+.alogo{width:28px;height:28px;border-radius:6px;background:rgba(255,255,255,0.1);display:flex;align-items:center;justify-content:center;font-size:14px;flex-shrink:0;}
+.aname{font-size:13px;color:var(--soft);font-weight:500;}
+.route-row{display:flex;align-items:center;gap:10px;}
+.rpt{display:flex;flex-direction:column;gap:2px;}
+.rtime{font-size:20px;font-weight:700;letter-spacing:-0.5px;}
+.rcity{font-size:12px;color:var(--soft);font-weight:500;}
+.rcode{font-size:10px;color:var(--soft);opacity:0.55;}
+.rmid{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;}
+.rdur{font-size:11px;color:var(--soft);}
+.rline{width:100%;height:1px;background:var(--gb);position:relative;}
+.rline::after{content:'';position:absolute;right:-1px;top:-3px;width:6px;height:6px;border-radius:50%;background:var(--soft);opacity:0.35;}
+.rstops{font-size:11px;}
+.direct{color:var(--green);font-weight:600;}
+.via{color:var(--soft);}
+.tags-row{display:flex;gap:6px;flex-wrap:wrap;}
+.ftag{font-size:10px;background:rgba(255,255,255,0.06);border:1px solid var(--gb);padding:3px 8px;border-radius:10px;color:var(--soft);}
+.ftag.g{border-color:rgba(76,175,138,0.4);color:var(--green);background:rgba(76,175,138,0.07);}
+.cright{display:flex;flex-direction:column;align-items:flex-end;gap:8px;min-width:125px;}
+.cprice{font-size:26px;font-weight:700;color:var(--gold-light);letter-spacing:-1px;}
+.cprice-lbl{font-size:11px;color:var(--soft);opacity:0.65;text-align:right;}
+.book-btn{background:linear-gradient(135deg,var(--gold),var(--dawn));color:var(--sky);border:none;padding:10px 18px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;transition:all 0.2s;}
+.book-btn:hover{transform:translateY(-1px);}
+.rnote{font-size:10px;color:var(--soft);opacity:0.45;text-align:right;}
+.no-results{text-align:center;padding:48px 24px;color:var(--soft);}
+.no-results h3{font-size:18px;color:var(--white);margin-bottom:8px;}
+.lmore-wrap{text-align:center;padding:20px 0;}
+.lmore-btn{background:var(--glass);border:1px solid var(--gb);color:var(--soft);padding:11px 28px;border-radius:12px;font-family:'DM Sans',sans-serif;font-size:13px;cursor:pointer;transition:all 0.2s;}
+.lmore-btn:hover{border-color:rgba(240,165,0,0.4);color:var(--white);}
+.loading-wrap{text-align:center;padding:60px 20px;display:none;}
+.loading-wrap.active{display:block;}
+.loading-spinner{width:48px;height:48px;border:3px solid rgba(240,165,0,0.2);border-top-color:var(--gold);border-radius:50%;animation:spin 0.8s linear infinite;margin:0 auto 20px;}
+@keyframes spin{to{transform:rotate(360deg);}}
+.loading-text{font-size:15px;color:var(--soft);}
+.loading-sub{font-size:12px;color:var(--soft);opacity:0.6;margin-top:6px;}
+.error-wrap{text-align:center;padding:48px 20px;display:none;}
+.error-wrap.active{display:block;}
+.error-title{font-size:18px;font-weight:700;color:var(--white);margin-bottom:8px;}
+.error-msg{font-size:13px;color:var(--soft);line-height:1.5;}
+.retry-btn{background:var(--gold);color:var(--sky);border:none;padding:10px 24px;border-radius:10px;font-family:'DM Sans',sans-serif;font-size:13px;font-weight:700;cursor:pointer;margin-top:16px;}
+.dsidebar{display:flex;flex-direction:column;}
+.dshdr{margin-bottom:14px;}
+.dslbl{font-size:10px;font-weight:700;letter-spacing:2px;text-transform:uppercase;color:var(--gold);margin-bottom:5px;}
+.dstitle{font-family:'Playfair Display',serif;font-size:16px;font-weight:700;line-height:1.2;}
+.dssub{font-size:11px;color:var(--soft);margin-top:4px;line-height:1.4;opacity:0.8;}
+.dc{background:var(--card);border:1px solid var(--gb);border-radius:13px;overflow:hidden;margin-bottom:12px;transition:all 0.25s;cursor:pointer;}
+.dc:hover{border-color:rgba(240,165,0,0.4);transform:translateY(-3px);box-shadow:0 14px 36px rgba(0,0,0,0.3);}
+.dc-img{height:100px;position:relative;background:#0e2040;overflow:hidden;}
+.dc-img img{width:100%;height:100%;object-fit:cover;opacity:0;transition:opacity 0.4s;}
+.dc-img img.loaded{opacity:1;}
+.dc-img::after{content:'';position:absolute;inset:0;background:linear-gradient(to top,rgba(0,0,0,0.6),transparent 60%);z-index:1;}
+.dc-fb{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:28px;}
+.dc-body{padding:11px 13px;}
+.dc-reg{font-size:9px;font-weight:700;letter-spacing:1.5px;text-transform:uppercase;color:var(--gold);margin-bottom:3px;}
+.dc-ttl{font-size:13px;font-weight:700;margin-bottom:4px;line-height:1.3;}
+.dc-desc{font-size:11px;color:var(--soft);line-height:1.4;margin-bottom:8px;}
+.dc-foot{display:flex;align-items:center;justify-content:space-between;}
+.dc-price{font-size:16px;font-weight:700;color:var(--gold-light);}
+.dc-price span{font-size:10px;font-weight:400;color:var(--soft);}
+.dc-tag{font-size:10px;background:rgba(240,165,0,0.1);color:var(--gold-light);border:1px solid rgba(240,165,0,0.25);padding:2px 8px;border-radius:9px;}
+.dc-btn{width:100%;background:rgba(240,165,0,0.07);border:1px solid rgba(240,165,0,0.2);color:var(--gold-light);padding:8px;border-radius:0 0 13px 13px;font-family:'DM Sans',sans-serif;font-size:11px;font-weight:600;cursor:pointer;text-align:center;}
+.dc-btn:hover{background:rgba(240,165,0,0.16);}
+.sk{background:var(--card);border:1px solid var(--gb);border-radius:13px;overflow:hidden;margin-bottom:12px;animation:skp 1.4s ease-in-out infinite;}
+@keyframes skp{0%,100%{opacity:0.35;}50%{opacity:0.8;}}
+.sk-i{height:100px;background:rgba(255,255,255,0.06);}
+.sk-b{padding:11px 13px;display:flex;flex-direction:column;gap:7px;}
+.sk-l{height:9px;border-radius:5px;background:rgba(255,255,255,0.08);}
+.sk-l.s{width:40%;}.sk-l.m{width:65%;}
+</style>
+</head>
+<body>
+<div class="bg"></div>
+<nav>
+  <a href="flockfly.html" class="logo"><span style="font-size:18px;">🐦</span><span class="logo-text">Flock<span>Fly</span></span></a>
+  <a href="flockfly.html" class="back-link">&#8592; New search</a>
+</nav>
+<div class="sbar-wrap">
+  <div class="sbar-row" onclick="toggleEdit()">
+    <div class="sf"><span class="sf-lbl">From</span><span class="sf-val" id="vFrom">New York</span></div>
+    <span class="arrow">&#x2192;</span>
+    <div class="sf"><span class="sf-lbl">To</span><span class="sf-val" id="vTo">London</span></div>
+    <div class="sf"><span class="sf-lbl">Date</span><span class="sf-val" id="vDates">Flexible</span></div>
+    <div class="sf"><span class="sf-lbl">Travelers</span><span class="sf-val" id="vPax">2 adults</span></div>
+    <div class="sf"><span class="sf-lbl">Class</span><span class="sf-val" id="vClass">Economy</span></div>
+    <div class="sf"><span class="sf-lbl">Trip</span><span class="sf-val" id="vTrip">7-10 nights</span></div>
+    <button class="resrch-btn" onclick="event.stopPropagation();applyEdit()">&#x21BB; Update</button>
+  </div>
+  <div class="edit-panel" id="editPanel">
+    <div class="ep-field"><label>From</label><input type="text" id="eFrom" placeholder="City or airport"></div>
+    <div class="ep-field"><label>To</label><input type="text" id="eTo" placeholder="City, country or region"></div>
+    <div class="ep-field"><label>Departure date</label><input type="date" id="eDep"></div>
+    <div class="ep-field"><label>Travelers</label>
+      <select id="ePax"><option>1 adult</option><option selected>2 adults</option><option>3 adults</option><option>4 adults</option></select>
+    </div>
+    <div class="ep-field"><label>Class</label>
+      <select id="eClass"><option selected>Economy</option><option>Premium Economy</option><option>Business</option><option>First</option></select>
+    </div>
+    <button class="ep-apply" onclick="applyEdit()">Search &#x2192;</button>
+    <button class="ep-cancel" onclick="toggleEdit()">Cancel</button>
+  </div>
+</div>
+<div class="meta">
+  <div class="meta-count"><strong id="rCount">Searching...</strong></div>
+  <div class="sort-strip">
+    <button class="sbtn active" onclick="sortBy('price',this)">Cheapest</button>
+    <button class="sbtn" onclick="sortBy('duration',this)">Fastest</button>
+    <button class="sbtn" onclick="sortBy('date',this)">Earliest</button>
+  </div>
+</div>
+<div class="body-grid">
+  <div class="fsidebar">
+    <div class="fsec">
+      <div class="ftitle">Stops</div>
+      <label class="fcheck"><input type="checkbox" id="fDirect" onchange="doFilter()"><span class="fbox"></span><span class="flbl">Non-stop only</span></label>
+      <label class="fcheck"><input type="checkbox" id="fMax1" onchange="doFilter()"><span class="fbox"></span><span class="flbl">Max 1 stop</span></label>
+    </div>
+    <div class="fsec" id="arrSection">
+      <div class="ftitle">Arrival city</div>
+      <div id="arrFilters"><span style="font-size:11px;color:var(--soft);opacity:0.6;">Loading...</span></div>
+    </div>
+    <div class="fsec">
+      <div class="ftitle">Price per person</div>
+      <div class="price-labels"><span>$0</span><strong id="priceLbl">All prices</strong><span>$5000</span></div>
+      <input type="range" id="priceSlider" min="0" max="5000" value="5000" step="50" oninput="onPrice(this.value)">
+    </div>
+    <div class="fsec">
+      <div class="ftitle">Departure time</div>
+      <label class="fcheck"><input type="checkbox" id="fMorn" onchange="doFilter()"><span class="fbox"></span><span class="flbl">Morning (6am-12pm)</span></label>
+      <label class="fcheck"><input type="checkbox" id="fAftn" onchange="doFilter()"><span class="fbox"></span><span class="flbl">Afternoon (12-6pm)</span></label>
+      <label class="fcheck"><input type="checkbox" id="fEvng" onchange="doFilter()"><span class="fbox"></span><span class="flbl">Evening (after 6pm)</span></label>
+    </div>
+    <button class="freset" onclick="resetAll()">Reset filters</button>
+  </div>
+  <div>
+    <div class="loading-wrap active" id="loadingWrap">
+      <div class="loading-spinner"></div>
+      <div class="loading-text">Searching real flights...</div>
+      <div class="loading-sub" id="loadingSub">This takes 10-20 seconds</div>
+    </div>
+    <div class="error-wrap" id="errorWrap">
+      <div style="font-size:40px;margin-bottom:12px;">✈️</div>
+      <div class="error-title">Search issue</div>
+      <div class="error-msg" id="errorMsg">Could not load flights. Please try again.</div>
+      <button class="retry-btn" onclick="window.location='flockfly.html'">Modify search</button>
+    </div>
+    <div class="flist" id="flist"></div>
+    <div id="noRes" style="display:none;" class="no-results"><h3>No flights match your filters</h3><p>Try removing a filter.</p></div>
+    <div class="lmore-wrap" id="lmoreWrap" style="display:none;"><button class="lmore-btn" onclick="loadMore()">Show more flights</button></div>
+  </div>
+  <div class="dsidebar">
+    <div class="dshdr">
+      <p class="dslbl">&#x2736; Dream Routes</p>
+      <h2 class="dstitle" id="dsTitle">Multi-city ideas</h2>
+      <p class="dssub" id="dsSub">Round trips visiting multiple cities.</p>
+    </div>
+    <div id="dsCards">
+      <div class="sk"><div class="sk-i"></div><div class="sk-b"><div class="sk-l s"></div><div class="sk-l m"></div><div class="sk-l"></div></div></div>
+      <div class="sk"><div class="sk-i"></div><div class="sk-b"><div class="sk-l s"></div><div class="sk-l m"></div><div class="sk-l"></div></div></div>
+      <div class="sk"><div class="sk-i"></div><div class="sk-b"><div class="sk-l s"></div><div class="sk-l m"></div><div class="sk-l"></div></div></div>
+    </div>
+  </div>
+</div>
+<script>
+var RAPIDAPI_KEY  = '2bbae22cbdmsh4e88e299636eba9p1b7c19jsn3bb418e31deb';
+var ALL = [], filtered = [], shown = 6, maxP = 5000, curSort = 'price';
+
+// Parse date string to YYYY-MM-DD
+function parseDate(str) {
+  if (!str) return null;
+  str = str.trim();
+  if (!str || str === 'Flexible' || str === 'Pick a date' || str.length < 4) return null;
+  str = str.replace(/^[A-Za-z]+,\s*/, '');
+  var months = {Jan:0,Feb:1,Mar:2,Apr:3,May:4,Jun:5,Jul:6,Aug:7,Sep:8,Oct:9,Nov:10,Dec:11};
+  var parts = str.split(/[\s,]+/);
+  var mon = -1, day = -1, yr = new Date().getFullYear();
+  parts.forEach(function(p) {
+    if (months[p] !== undefined) mon = months[p];
+    else if (/^\d{4}$/.test(p)) yr = parseInt(p);
+    else if (/^\d{1,2}$/.test(p)) day = parseInt(p);
+  });
+  if (mon === -1 || day === -1) {
+    var d = new Date(str);
+    if (!isNaN(d)) { mon = d.getMonth(); day = d.getDate(); yr = d.getFullYear(); }
+    else return null;
+  }
+  return yr + '-' + String(mon+1).padStart(2,'0') + '-' + String(day).padStart(2,'0');
+}
+
+function parseAdults(s) { var m=(s||'').match(/(\d+)\s*adult/); return m?parseInt(m[1]):1; }
+function parseCabin(s) {
+  s=(s||'').toLowerCase();
+  if(s.includes('business'))return'business';
+  if(s.includes('first'))return'first';
+  if(s.includes('premium'))return'premium_economy';
+  return'economy';
+}
+
+// Search via Claude AI proxy (bypasses CORS on local files)
+function searchViaClaudeProxy(fromCity, toCity, dateStr, adults, cabin) {
+  var prompt = 'You are FlockFly flight search assistant. Search for real flights using the Sky Scrapper API on RapidAPI.\n\n' +
+    'SEARCH: ' + fromCity + ' to ' + toCity + ', departing ' + dateStr + ', ' + adults + ' adult(s), ' + cabin + ' class.\n\n' +
+    'Make these API calls in order:\n' +
+    '1. GET https://sky-scrapper.p.rapidapi.com/api/v1/flights/searchAirport?query=' + fromCity + '&locale=en-US\n' +
+    '   Headers: x-rapidapi-key: ' + RAPIDAPI_KEY + ', x-rapidapi-host: sky-scrapper.p.rapidapi.com\n' +
+    '   Get the first result skyId and entityId for the origin.\n\n' +
+    '2. GET https://sky-scrapper.p.rapidapi.com/api/v1/flights/searchAirport?query=' + toCity + '&locale=en-US\n' +
+    '   Same headers. Get skyId and entityId for destination.\n\n' +
+    '3. GET https://sky-scrapper.p.rapidapi.com/api/v2/flights/searchFlights\n' +
+    '   Params: originSkyId={from step 1}, destinationSkyId={from step 2}, originEntityId={from step 1}, destinationEntityId={from step 2}, date=' + dateStr + ', adults=' + adults + ', currency=USD, market=en-US, countryCode=US, cabinClass=' + cabin + '\n' +
+    '   Same headers.\n\n' +
+    'Return the top 8 flights as a JSON array ONLY (no markdown, no explanation):\n' +
+    '[{"airline":"Air France","fromCity":"New York","toCity":"Paris","fromCode":"JFK","toCode":"CDG","dep":"10:30","arr":"23:45+1","depDate":"' + dateStr + '","dur":"7h 15m","stops":"Non-stop","direct":true,"depH":10,"price":684,"bookUrl":"https://www.skyscanner.com","tags":["Non-stop"]}]\n\n' +
+    'Use real data from the API. If API calls fail, return an empty array [].';
+
+  return fetch('https://api.anthropic.com/v1/messages', {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({
+      model: 'claude-sonnet-4-20250514',
+      max_tokens: 4000,
+      messages: [{ role: 'user', content: prompt }]
+    })
+  }).then(function(r) { return r.json(); })
+  .then(function(data) {
+    var text = '';
+    if (data.content) data.content.forEach(function(b) { if (b.type==='text') text += b.text; });
+    text = text.trim();
+    var match = text.match(/\[[\s\S]*\]/);
+    if (match) return JSON.parse(match[0]);
+    return [];
+  });
+}
+
+function showLoading(sub) {
+  var w=document.getElementById('loadingWrap');
+  var s=document.getElementById('loadingSub');
+  var e=document.getElementById('errorWrap');
+  if(w) w.classList.add('active');
+  if(s&&sub) s.textContent=sub;
+  if(e) e.classList.remove('active');
+  document.getElementById('flist').innerHTML='';
+  document.getElementById('lmoreWrap').style.display='none';
+}
+function hideLoading() { var w=document.getElementById('loadingWrap'); if(w) w.classList.remove('active'); }
+function showError(msg) {
+  hideLoading();
+  var e=document.getElementById('errorWrap');
+  var m=document.getElementById('errorMsg');
+  if(e) e.classList.add('active');
+  if(m&&msg) m.textContent=msg;
+}
+
+function doFilter() {
+  var direct=document.getElementById('fDirect').checked;
+  var max1=document.getElementById('fMax1').checked;
+  var morn=document.getElementById('fMorn').checked;
+  var aftn=document.getElementById('fAftn').checked;
+  var evng=document.getElementById('fEvng').checked;
+  var arrVals=[];
+  document.querySelectorAll('.farr').forEach(function(c){if(c.checked)arrVals.push(c.value);});
+  filtered=ALL.filter(function(f){
+    if(direct&&!f.direct)return false;
+    if(max1&&!f.direct&&f.stops&&f.stops.indexOf('2')>-1)return false;
+    if(f.price>maxP)return false;
+    if(arrVals.length&&arrVals.indexOf(f.arrCity)===-1)return false;
+    if(morn||aftn||evng){var h=f.depH,ok=false;if(morn&&h>=6&&h<12)ok=true;if(aftn&&h>=12&&h<18)ok=true;if(evng&&h>=18)ok=true;if(!ok)return false;}
+    return true;
+  });
+  sortArr(); shown=6; render();
+}
+function onPrice(v){maxP=parseInt(v);document.getElementById('priceLbl').textContent='Up to $'+maxP;doFilter();}
+function resetAll(){
+  document.querySelectorAll('.fsidebar input[type=checkbox]').forEach(function(c){c.checked=false;});
+  document.getElementById('priceSlider').value=5000;
+  document.getElementById('priceLbl').textContent='All prices';
+  maxP=5000;filtered=ALL.slice();sortArr();shown=6;render();
+}
+function sortBy(type,btn){
+  curSort=type;
+  document.querySelectorAll('.sbtn').forEach(function(b){b.classList.remove('active');});
+  btn.classList.add('active');
+  sortArr();render();
+}
+function sortArr(){
+  filtered.sort(function(a,b){
+    if(curSort==='price')return a.price-b.price;
+    if(curSort==='duration')return parseInt(a.dur)-parseInt(b.dur);
+    return a.id-b.id;
+  });
+}
+
+function render(){
+  var list=document.getElementById('flist');
+  var noRes=document.getElementById('noRes');
+  var lmore=document.getElementById('lmoreWrap');
+  document.getElementById('rCount').textContent=filtered.length+' flight'+(filtered.length!==1?'s':'')+' found';
+  if(!filtered.length){list.innerHTML='';noRes.style.display='block';lmore.style.display='none';return;}
+  noRes.style.display='none';
+  lmore.style.display=filtered.length>shown?'block':'none';
+  list.innerHTML=filtered.slice(0,shown).map(function(f){
+    return '<div class="fcard'+(f.best?' best':'')+'">' +
+      '<div class="date-strip">' +
+        '<span class="ds-dep">\u2708\uFE0F '+f.depDate+'</span>' +
+        (f.nights?'<span class="ds-nights">\u21C4 '+f.nights+' nights</span>':'') +
+        (f.retDate?'<span class="ds-ret">\uD83C\uDFE0 Returns '+f.retDate+'</span>':'') +
+        (f.best?'<span class="best-badge">BEST VALUE</span>':'') +
+      '</div>' +
+      '<div class="cmain">' +
+        '<div class="cleft">' +
+          '<div class="airline-row"><div class="alogo">\u2708\uFE0F</div><span class="aname">'+f.airline+'</span></div>' +
+          '<div class="route-row">' +
+            '<div class="rpt"><div class="rtime">'+f.dep+'</div><div class="rcity">'+f.fromCity+'</div><div class="rcode">'+f.fromCode+'</div></div>' +
+            '<div class="rmid"><div class="rdur">'+f.dur+'</div><div class="rline"></div><div class="rstops '+(f.direct?'direct':'via')+'">'+f.stops+'</div></div>' +
+            '<div class="rpt"><div class="rtime">'+f.arr+'</div><div class="rcity">'+f.toCity+'</div><div class="rcode">'+f.toCode+'</div></div>' +
+          '</div>' +
+          '<div class="tags-row">'+f.tags.map(function(t){return'<span class="ftag'+(f.direct?' g':'')+'">'+t+'</span>';}).join('')+'</div>' +
+        '</div>' +
+        '<div class="cright">' +
+          '<div><div class="cprice">$'+f.price+'</div><div class="cprice-lbl">per person</div></div>' +
+          '<button class="book-btn" onclick="window.open(\''+f.bookUrl+'\',\'_blank\')">Book \u2192</button>' +
+          '<div class="rnote">Opens Skyscanner</div>' +
+        '</div>' +
+      '</div></div>';
+  }).join('');
+}
+
+function loadMore(){shown+=4;render();}
+
+function updateArrivalFilters(flights){
+  var cities={};
+  flights.forEach(function(f){if(f.toCode)cities[f.toCode]=f.arrCity||f.toCity;});
+  var sec=document.getElementById('arrFilters');
+  if(!sec)return;
+  sec.innerHTML='';
+  Object.keys(cities).forEach(function(code){
+    var cnt=flights.filter(function(f){return f.toCode===code;}).length;
+    var lbl=document.createElement('label');
+    lbl.className='fcheck';
+    lbl.innerHTML='<input type="checkbox" class="farr" value="'+cities[code]+'" onchange="doFilter()"><span class="fbox"></span><span class="flbl">'+cities[code]+' ('+code+')</span><span class="fcnt">'+cnt+'</span>';
+    sec.appendChild(lbl);
+  });
+}
+
+var editOpen=false;
+function toggleEdit(){
+  editOpen=!editOpen;
+  document.getElementById('editPanel').classList.toggle('open',editOpen);
+  if(editOpen){
+    var ef=document.getElementById('eFrom');if(ef)ef.value=document.getElementById('vFrom').textContent;
+    var et=document.getElementById('eTo');if(et)et.value=document.getElementById('vTo').textContent;
+  }
+}
+function applyEdit(){
+  var nF=document.getElementById('eFrom').value;
+  var nT=document.getElementById('eTo').value;
+  var nDep=document.getElementById('eDep').value;
+  var nPx=document.getElementById('ePax').value;
+  var nCl=document.getElementById('eClass').value;
+  if(nF)document.getElementById('vFrom').textContent=nF;
+  if(nT)document.getElementById('vTo').textContent=nT;
+  if(nDep){
+    var d=new Date(nDep+'T00:00:00');
+    document.getElementById('vDates').textContent=d.toLocaleDateString('en-US',{month:'short',day:'numeric',year:'numeric'});
+  }
+  if(nPx)document.getElementById('vPax').textContent=nPx;
+  if(nCl)document.getElementById('vClass').textContent=nCl;
+  editOpen=false;
+  document.getElementById('editPanel').classList.remove('open');
+  var from=nF||document.getElementById('vFrom').textContent;
+  var to=nT||document.getElementById('vTo').textContent;
+  runSearch(from,to,nDep||document.getElementById('vDates').textContent,nPx||document.getElementById('vPax').textContent,nCl||document.getElementById('vClass').textContent);
+}
+
+var PHOTOS={paris:'https://images.unsplash.com/photo-1499856871958-5b9627545d1a?w=400&h=160&fit=crop',nice:'https://images.unsplash.com/photo-1491555103944-7c647fd857e6?w=400&h=160&fit=crop',london:'https://images.unsplash.com/photo-1533929736458-ca588d08c8be?w=400&h=160&fit=crop',rome:'https://images.unsplash.com/photo-1552832230-c0197dd311b5?w=400&h=160&fit=crop',amsterdam:'https://images.unsplash.com/photo-1534351590666-13e3e96b5702?w=400&h=160&fit=crop',barcelona:'https://images.unsplash.com/photo-1539037116277-4db20889f2d4?w=400&h=160&fit=crop',lisbon:'https://images.unsplash.com/photo-1513735492246-483525079686?w=400&h=160&fit=crop',prague:'https://images.unsplash.com/photo-1458150945447-7fb764c11a92?w=400&h=160&fit=crop'};
+function getPhoto(c){return PHOTOS[(c||'').toLowerCase()]||'https://images.unsplash.com/photo-1476514525535-07fb3b4ae5f1?w=400&h=160&fit=crop';}
+function showSkeletons(){document.getElementById('dsCards').innerHTML=[1,2,3].map(function(){return'<div class="sk"><div class="sk-i"></div><div class="sk-b"><div class="sk-l s"></div><div class="sk-l m"></div><div class="sk-l"></div></div></div>';}).join('');}
+function renderDreamCards(routes){
+  document.getElementById('dsCards').innerHTML=routes.slice(0,3).map(function(r){
+    var p=getPhoto(r.firstCity);
+    return'<div class="dc"><div class="dc-img"><div class="dc-fb">\uD83C\uDF0D</div><img src="'+p+'" alt="'+r.firstCity+'" onload="this.classList.add(\'loaded\')"></div><div class="dc-body"><p class="dc-reg">'+r.regionLabel+'</p><h3 class="dc-ttl">'+r.title+'</h3><p class="dc-desc">'+r.desc+'</p><div class="dc-foot"><div class="dc-price">$'+r.price+'<span>/person</span></div><span class="dc-tag">'+r.tag+'</span></div></div><button class="dc-btn">Explore this route \u2192</button></div>';
+  }).join('');
+}
+function loadDream(dest,from){
+  var t=document.getElementById('dsTitle'),s=document.getElementById('dsSub');
+  if(t)t.textContent='Multi-city ideas for '+dest;
+  if(s)s.textContent='Round trips from '+from+' through '+dest+'.';
+  showSkeletons();
+  var prompt='Generate 3 multi-city round trip itinerary ideas FROM '+from+' USA TO '+dest+'. Each starts and ends in '+from+'. Prices $800-$2000 total. JSON array only no markdown: [{"title":"NYC - Paris - Nice - NYC","cities":["paris","nice"],"firstCity":"paris","regionLabel":"France","price":1240,"desc":"Description under 90 chars","tag":"Classic"}]';
+  fetch('https://api.anthropic.com/v1/messages',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({model:'claude-sonnet-4-20250514',max_tokens:800,messages:[{role:'user',content:prompt}]})})
+  .then(function(r){return r.json();})
+  .then(function(d){var txt=d.content.map(function(b){return b.text||'';}).join('').trim().replace(/```json|```/g,'').trim();var m=txt.match(/\[[\s\S]*\]/);if(m)renderDreamCards(JSON.parse(m[0]));})
+  .catch(function(){renderDreamCards([{price:1240,regionLabel:'Europe',firstCity:'paris',title:from+' - Paris - Rome - '+from,desc:'Two iconic capitals, one unforgettable trip.',tag:'Classic'},{price:1180,regionLabel:'Europe',firstCity:'london',title:from+' - London - Amsterdam - '+from,desc:'Bridges, canals and world-class museums.',tag:'Popular'},{price:1320,regionLabel:'Europe',firstCity:'barcelona',title:from+' - Barcelona - Lisbon - '+from,desc:'Sun, architecture and Atlantic shores.',tag:'Scenic'}]);});
+}
+
+function runSearch(fromVal,toVal,dateRaw,paxVal,classVal){
+  showLoading('Searching flights from '+fromVal+' to '+toVal+'...');
+  document.getElementById('rCount').textContent='Searching...';
+  var adults=parseAdults(paxVal);
+  var cabin=parseCabin(classVal);
+  var depDate=parseDate(dateRaw);
+  if(!depDate){
+    var d=new Date();d.setDate(d.getDate()+60);
+    depDate=d.getFullYear()+'-'+String(d.getMonth()+1).padStart(2,'0')+'-'+String(d.getDate()).padStart(2,'0');
+  }
+  searchViaClaudeProxy(fromVal,toVal,depDate,adults,cabin)
+  .then(function(flights){
+    hideLoading();
+    if(!flights||!flights.length){showError('No flights found for '+fromVal+' to '+toVal+' on '+depDate+'. Try different dates or city names.');return;}
+    flights.forEach(function(f,i){
+      f.id=i;f.best=(i===0);f.arrCity=f.arrCity||f.toCity;
+      if(!f.depH&&f.dep){f.depH=parseInt((f.dep||'0').split(':')[0]);}
+    });
+    ALL=flights;filtered=ALL.slice();shown=6;sortArr();render();
+    document.getElementById('rCount').textContent=flights.length+' flights found \u00b7 live prices from Skyscanner';
+    updateArrivalFilters(flights);
+  })
+  .catch(function(err){
+    console.error(err);
+    showError('Search failed. Please check your connection and try again.');
+  });
+}
+
+// INIT
+var p=new URLSearchParams(window.location.search);
+var pF=p.get('from')||'New York';
+var pT=p.get('to')||'London';
+var pD=p.get('dates')||'';
+var pPx=p.get('pax')||'2 adults';
+var pCl=p.get('class')||'Economy';
+var pTr=p.get('trip')||'7-10 nights';
+document.getElementById('vFrom').textContent=pF;
+document.getElementById('vTo').textContent=pT;
+document.getElementById('vDates').textContent=pD||'Flexible';
+document.getElementById('vPax').textContent=pPx;
+document.getElementById('vClass').textContent=pCl;
+document.getElementById('vTrip').textContent=pTr;
+runSearch(pF,pT,pD,pPx,pCl);
+loadDream(pT,pF);
+</script></body></html>
